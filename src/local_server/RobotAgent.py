@@ -64,8 +64,12 @@ class RobotAgent:
         memory (list): Stores the robot's memory.
     """
     def __init__(self):
+        key = os.getenv("CLAUDE_API_KEY")
+        print(repr(key[:10] + "..." + key[-4:]) if key else "CLAUDE_API_KEY not set")
+        print("ANTHROPIC_API_KEY set:", bool(os.getenv("ANTHROPIC_API_KEY")))
+
         self.client = Anthropic(
-            api_key=os.getenv("CLAUDE_API_KEY"),
+            api_key=key,
             )
         self.conversation = []
         self.memory = self.updateMemory()
@@ -96,7 +100,6 @@ class RobotAgent:
                             messages=self.conversation,
                             model="claude-haiku-4-5",
                         )
-
         bot_message = "".join(b.text for b in message.content if b.type == "text")
         self.conversation.append({'role': 'assistant', 'content': bot_message})
 

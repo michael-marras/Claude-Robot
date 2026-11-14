@@ -29,12 +29,16 @@ class Body {
                 Motor(uint8_t in1, uint8_t in2, uint8_t pwm, int pwm_freq, int pwm_res)
                     : in1_(in1), in2_(in2), pwm_(pwm), pwmFreq_(pwm_freq), pwmRes_(pwm_res) {}
                     
-                void initialize() {
+                bool initialize() {
                     pinMode(in1_, OUTPUT);
                     pinMode(in2_, OUTPUT);
                     pinMode(pwm_, OUTPUT);
 
-                    ledcAttach(pwm_, pwmFreq_, pwmRes_);
+                    if (ledcAttach(pwm_, pwmFreq_, pwmRes_)) {
+                        return true;
+                    } else {
+                        return false;
+                    }
                 }
         
                 void setSpeed(int16_t speed) {
@@ -54,4 +58,5 @@ class Body {
         Motor motorLeft_;
         Motor motorRight_;
         uint8_t stdby_;
+        bool initialized = false;
 };

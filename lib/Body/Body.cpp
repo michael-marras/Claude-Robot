@@ -18,9 +18,12 @@ Body::Body(uint8_t aIn1,
 bool Body::initialize() {
     pinMode(stdby_, OUTPUT);
     digitalWrite(stdby_, HIGH);
-    motorLeft_.initialize();
-    motorRight_.initialize();
-    return true;
+
+    if (motorLeft_.initialize() && motorRight_.initialize()) {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 bool Body::move(int16_t distance) {
@@ -39,6 +42,4 @@ bool Body::move(int16_t distance) {
         motorRight_.setSpeed(0);
         return true;
     }
-
-
 }

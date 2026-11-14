@@ -30,7 +30,7 @@ WAV_FRAME_RATE_HZ  = 16000
 SILENCE_LIMIT      = 20
 UDP_BYTES_RECV     = 320
 TCP_BYTES_RECV     = 4096
-HEAD_ADDR          = "192.168.86.45"
+# HEAD_ADDR          = "192.168.86.46"
 FIVE_SECONDS       = 5
 
 class FrameStore:
@@ -93,7 +93,8 @@ def init_audio_socket(address: str, port: int) -> socket:
     '''
     audio_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     audio_socket.bind((address, port))
-    audio_socket.connect((HEAD_ADDR, PORT))
+    head_addr = input("Enter robot head's IP Adress: ")
+    audio_socket.connect((head_addr, PORT))
     return audio_socket
 
 def init_video_socket(address: str, port: int) -> socket:
@@ -216,7 +217,12 @@ def run_audio_server(socket_udp: socket, audio_queue: mp.Queue):
     vad = webrtcvad.Vad(mode=2)
     silent_frames = 0
     while True:
-        data = socket_udp.recvfrom(UDP_BYTES_RECV)[0]
+        data, addr = socket_udp.recvfrom(UDP_BYTES_RECV)
+        # if addr[0] != HEAD_ADDR:
+        #     print("mismatch")
+        #     print(addr)
+        if len(data) < UDP_BYTES_RECV:
+            print(len(data))
         detection = vad.is_speech(data, WAV_FRAME_RATE_HZ)
         if detection:
             audio_queue.put(data)
@@ -268,15 +274,15 @@ def robot_agent_thread(queue: mp.Queue, socket_udp: socket, frame_store: FrameSt
     "for you. I think that one of the most fascinating things is that the"
     " quick brown fox jumped over the wall")
     while True:
-        # speech=queue.get()
-        # robot_agent.updateSenses(frame_store.get_frame())
-        # response = robot_agent.sendHumanSpeech(speech=speech)
-        # print(response)
-        # packet_size = socket_udp.send(response.encode())
-        # print(packet_size)
-        # if  packet_size < len(response):
-        #     print("full response not sent")
+        speech=queue.get()
+        robot_agent.updateSenses(frame_store.get_frame())
+        response = robot_agent.sendHumanSpeech(speech=speech)
+        print(response)
+        packet_size = socket_udp.send(response.encode())
+        print(packet_size)
+        if  packet_size < len(response):
+            print("full response not sent")
 
         # TESTING
-        socket_udp.send(test_prompt.encode())
-        time.sleep(10)
+        # socket_udp.send(test_prompt.encode())
+        # time.sleep(10)

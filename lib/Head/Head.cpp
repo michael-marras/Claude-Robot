@@ -1,5 +1,6 @@
 #include "Head.hpp"
 #include "../../include/secrets.h"
+#include <iostream>
 
 constexpr double SAM_GAIN = 3.0;
 
@@ -52,6 +53,8 @@ constexpr const char* MESSAGE_SPEECH_FAILED     = "Speech failed to produce";
 constexpr const char* MESSAGE_GROUP_FAIL        = "The event group was not created because there was insufficient heap available";
 constexpr const char* MESSAGE_DEINIT_SUCC       = "Head Deinitialized successfully";
 
+void initializeSockets(NetworkUDP udp, NetworkClient tcp, const char* ipAddress);
+
 bool Head::init() {
 	Serial.println(MESSAGE_INIT);
     camera_config_t cameraConfig = this -> initCameraConfig();
@@ -78,12 +81,20 @@ bool Head::init() {
 	}
 	xEventGroupSetBits(eventGroup_, MIC_ALLOWED_BIT);
 
-	udp_.begin(PORT);
-	tcp_.connect(IPAddress(IP_ADDRESS), PORT);
+	std::cout << "Enter local IP Address: " << std::endl;
+	std::cin >> ipAddress_;
+
+
+	initializeSockets(udp_, tcp_, ipAddress_);
 	headInitialized_ = true;
 	Serial.println(MESSAGE_INIT_SUCCESS);
 
 	return true;
+}
+
+void initializeSockets(NetworkUDP udp, NetworkClient tcp, const char* ipAddress) {
+	udp.begin(PORT);
+	tcp.connect(IPAddress(ipAddress), PORT);
 }
 
 bool Head::deinit() {
@@ -325,7 +336,7 @@ bool Head::returnFrameBuffer(camera_fb_t* frameBuffer) {
 }
 
 void Head::sendAudio(size_t size) {
-	udp_.beginPacket(IPAddress(IP_ADDRESS), PORT);
+	udp_.beginPacket(IPAddress(ipAddress_), PORT);
 	udp_.write(reinterpret_cast<const uint8_t*>(audioBuffer_), size);
 	udp_.endPacket();
 }
@@ -371,7 +382,7 @@ void Head::cameraTask() {
 	TickType_t lastUnblock = xTaskGetTickCount();
 	while(!shutdownRequested()) {
 		while (!tcp_.connected() && !shutdownRequested()) {
-			tcp_.connect(IPAddress(IP_ADDRESS), PORT);
+			tcp_.connect(IPAddress(ipAddress_), PORT);
 			vTaskDelay(pdMS_TO_TICKS(TCP_RECONN_DELAY));
 		}
 

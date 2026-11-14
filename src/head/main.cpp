@@ -28,7 +28,7 @@ void setup() {
 
 	initializeWireless();
 
-	if(head.init()) {
+	if (head.init()) {
 		head.startTasks();
 	}
 }

@@ -150,6 +150,7 @@ class Head {
         bool tasksStarted_                 = false;
         char audioBuffer_[NUM_BYTES]       = {}; 
         char ttsText_[TTS_BUFFER_SIZE + 1] = {};
+        char ipAddress_[16];
         
         EventGroupHandle_t eventGroup_;
         I2SClass           i2S_; 
